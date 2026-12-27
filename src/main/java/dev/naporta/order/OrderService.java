@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,7 +50,7 @@ public class OrderService {
 		}
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 	public OrderView view(String number) {
 		return toView(orders.findByNumber(number).orElseThrow(OrderNotFoundException::new));
 	}
@@ -122,7 +123,7 @@ public class OrderService {
 	}
 
 	private Optional<CreateResult> existing(String number, String hash) {
-		return orders.findByNumber(number).map(order -> {
+		return orders.findForChangeByNumber(number).map(order -> {
 			if (!order.contentHash().equals(hash)) {
 				throw new ContentConflictException(number);
 			}

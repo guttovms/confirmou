@@ -3,6 +3,8 @@ package dev.naporta.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -102,6 +104,36 @@ class OrderControllerTest extends IntegrationTest {
 				{"result": "devolvido"}""")).hasStatus(400);
 		assertThat(post("/" + number + "/result", """
 				{"result": "entregue", "reason": "recusa"}""")).hasStatus(400);
+	}
+
+	@Test
+	void refusesAmountsWithDecimals() {
+		assertThat(post("", ORDER.formatted(Orders.number(), 15990).replace("15990", "159.90"))).hasStatus(400);
+		assertThat(post("", ORDER.formatted(Orders.number(), 15990).replace("\"quantity\": 1", "\"quantity\": 1.9")))
+			.hasStatus(400);
+	}
+
+	@Test
+	void refusesNumbersInPlaceOfNames() {
+		var number = create();
+
+		assertThat(post("/" + number + "/decision", """
+				{"decision": 1, "reason": "x"}""")).hasStatus(400);
+		assertThat(post("/" + number + "/result", """
+				{"result": 0}""")).hasStatus(400);
+		assertThat(get("/" + number)).bodyJson().extractingPath("$.status").isEqualTo("aguardando");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "Maria", "Luminária de mesa", "Rua das Flores", "\"100", "Centro", "Cidade Exemplo" })
+	void refusesInvisibleCharactersInText(String text) {
+		assertThat(post("", ORDER.formatted(Orders.number(), 15990).replace(text, text + "\\u0000"))).hasStatus(400);
+	}
+
+	@Test
+	void refusesInvisibleCharactersInTheReason() {
+		assertThat(post("/" + create() + "/decision", """
+				{"decision": "confirmar", "reason": "x\\u0000"}""")).hasStatus(400);
 	}
 
 	private String create() {

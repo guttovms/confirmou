@@ -2,6 +2,7 @@ package dev.naporta.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
@@ -66,6 +67,27 @@ class OrderConcurrencyTest extends IntegrationTest {
 		assertThat(race.second().succeeded()).isTrue();
 		assertThat(race.second().value().address().street()).isEqualTo(expected);
 		assertThat(service.view(number).address().street()).isEqualTo(expected);
+	}
+
+	@RepeatedTest(100)
+	void neverShowsAStatusThatContradictsTheHistory() throws Exception {
+		var number = confirmedOrder();
+
+		var race = race(() -> {
+			service.release(number);
+			return service.recordResult(number, OrderStatus.ENTREGUE, null);
+		}, () -> {
+			var seen = new ArrayList<OrderView>();
+			do {
+				seen.add(service.view(number));
+				seen.add(service.create(Orders.order(number)).order());
+			}
+			while (seen.getLast().status() != OrderStatus.ENTREGUE);
+			return seen;
+		});
+
+		assertThat(race.second().value())
+			.allSatisfy(order -> assertThat(order.history().getLast().to()).isEqualTo(order.status()));
 	}
 
 	private String confirmedOrder() {

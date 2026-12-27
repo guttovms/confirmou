@@ -6,6 +6,6 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 @Embeddable
-public record OrderItem(@NotBlank @Size(max = 200) String description, @Positive int quantity) {
+public record OrderItem(@NotBlank @Size(max = 200) @PlainText String description, @Positive int quantity) {
 
 }

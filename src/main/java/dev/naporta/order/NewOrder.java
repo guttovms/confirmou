@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
 
 public record NewOrder(
 		@NotBlank @Pattern(regexp = "[A-Za-z0-9][A-Za-z0-9._-]{0,63}") String number,
-		@NotBlank @Size(max = 60) String customerName,
+		@NotBlank @Size(max = 60) @PlainText String customerName,
 		@NotBlank @Pattern(regexp = "\\+?\\d{10,15}") String customerPhone,
 		@NotEmpty @Size(max = 100) List<@NotNull @Valid OrderItem> items,
 		@NotNull @Positive Long totalCents,
