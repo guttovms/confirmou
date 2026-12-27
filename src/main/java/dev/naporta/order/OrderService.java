@@ -54,6 +54,73 @@ public class OrderService {
 		return toView(orders.findByNumber(number).orElseThrow(OrderNotFoundException::new));
 	}
 
+	@Transactional
+	public void confirmByCustomer(String token) {
+		change(byToken(token), OrderStatus.CONFIRMADO, null, Actor.CLIENTE, null);
+	}
+
+	@Transactional
+	public void cancelByCustomer(String token) {
+		change(byToken(token), OrderStatus.CANCELADO, null, Actor.CLIENTE, null);
+	}
+
+	@Transactional
+	public void correctAddress(String token, AddressCorrection correction) {
+		var order = byToken(token);
+		if (!Transitions.acceptsAddressCorrection(order.status())) {
+			throw new TransitionDeniedException(order.status());
+		}
+		var address = order.address().corrected(correction);
+		if (address.equals(order.address())) {
+			return;
+		}
+		order.changeAddress(address);
+		events.save(new OrderEvent(order.id(), order.status(), order.status(), Actor.CLIENTE, "Endereço corrigido",
+				clock.instant()));
+	}
+
+	@Transactional
+	public OrderView confirmByShop(String number, String reason) {
+		return toView(change(byNumber(number), OrderStatus.CONFIRMADO, null, Actor.LOJA, reason));
+	}
+
+	@Transactional
+	public OrderView cancelByShop(String number, String reason) {
+		return toView(change(byNumber(number), OrderStatus.CANCELADO, null, Actor.LOJA, reason));
+	}
+
+	@Transactional
+	public ReleasedOrder release(String number) {
+		var order = change(byNumber(number), OrderStatus.LIBERADO, null, Actor.LOJA, null);
+		return new ReleasedOrder(order.number(), order.status(), order.address());
+	}
+
+	@Transactional
+	public OrderView recordResult(String number, OrderStatus result, ReturnReason reason) {
+		return toView(change(byNumber(number), result, reason, Actor.LOJA, null));
+	}
+
+	private StoreOrder byNumber(String number) {
+		return orders.findForChangeByNumber(number).orElseThrow(OrderNotFoundException::new);
+	}
+
+	private StoreOrder byToken(String token) {
+		return orders.findForChangeByToken(token).orElseThrow(OrderNotFoundException::new);
+	}
+
+	private StoreOrder change(StoreOrder order, OrderStatus to, ReturnReason reason, Actor actor, String detail) {
+		if (order.status() == to && order.returnReason() == reason) {
+			return order;
+		}
+		if (!Transitions.allowed(order.status(), to, actor)) {
+			throw new TransitionDeniedException(order.status());
+		}
+		var now = clock.instant();
+		events.save(new OrderEvent(order.id(), order.status(), to, actor, detail, now));
+		order.changeStatus(to, reason, now);
+		return order;
+	}
+
 	private Optional<CreateResult> existing(String number, String hash) {
 		return orders.findByNumber(number).map(order -> {
 			if (!order.contentHash().equals(hash)) {
