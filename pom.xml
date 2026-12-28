@@ -8,10 +8,10 @@
 		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
-	<groupId>dev.naporta</groupId>
-	<artifactId>naporta</artifactId>
+	<groupId>dev.podeenviar</groupId>
+	<artifactId>podeenviar</artifactId>
 	<version>0.1.0</version>
-	<name>naporta</name>
+	<name>podeenviar</name>
 	<properties>
 		<java.version>25</java.version>
 	</properties>

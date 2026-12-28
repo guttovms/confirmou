@@ -2,8 +2,8 @@ services:
   postgres:
     image: 'postgres:18'
     environment:
-      - 'POSTGRES_DB=naporta'
-      - 'POSTGRES_USER=naporta'
-      - 'POSTGRES_PASSWORD=naporta'
+      - 'POSTGRES_DB=podeenviar'
+      - 'POSTGRES_USER=podeenviar'
+      - 'POSTGRES_PASSWORD=podeenviar'
     ports:
       - '127.0.0.1::5432'

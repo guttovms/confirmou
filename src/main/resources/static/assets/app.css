@@ -532,6 +532,82 @@ td small {
 	display: block;
 }
 
+.demo {
+	display: grid;
+	grid-template:
+		'play phone' auto
+		'more phone' 1fr / minmax(0, 1fr) 23rem;
+	gap: 1.25rem 2.5rem;
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: 1.75rem 2rem;
+}
+
+.demo > .stack:first-child {
+	grid-area: play;
+}
+
+.demo > .stack:last-child {
+	grid-area: more;
+	align-content: start;
+}
+
+.demo .customers {
+	margin: 0.5rem -0.625rem -0.5rem;
+}
+
+.demo .item .pill {
+	margin-left: auto;
+}
+
+.demo .facts {
+	margin-bottom: 0.875rem;
+}
+
+.phone {
+	grid-area: phone;
+	display: flex;
+	flex-direction: column;
+	min-height: 38rem;
+	border: 0.5rem solid var(--soft);
+	border-radius: 2.25rem;
+	background: var(--panel);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+}
+
+.phone header {
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid var(--line);
+}
+
+.phone small {
+	display: block;
+}
+
+.phone ol {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.875rem;
+	padding: 1.25rem;
+}
+
+.phone li {
+	padding: 0.75rem 0.875rem;
+	border-radius: 0.25rem 1rem 1rem;
+	background: var(--bg);
+}
+
+.phone li a {
+	display: block;
+	overflow: hidden;
+	margin: 0.375rem 0;
+	font-weight: 550;
+	text-overflow: ellipsis;
+	text-underline-offset: 3px;
+	white-space: nowrap;
+}
+
 @media (max-width: 56rem) {
 	.shell,
 	.columns {
@@ -561,6 +637,15 @@ td small {
 
 	.numbers {
 		grid-template-columns: 1fr 1fr;
+	}
+
+	.demo {
+		grid-template: 'play' auto 'phone' auto 'more' auto / minmax(0, 1fr);
+		padding: 1.25rem 1rem;
+	}
+
+	.phone {
+		min-height: 0;
 	}
 }
 

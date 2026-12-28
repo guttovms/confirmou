@@ -24,3 +24,8 @@ jobs:
           java-version: 25
           cache: maven
       - run: ./mvnw -B verify
+      - name: Start the demo as the README says
+        run: |
+          ./mvnw -B -ntp spring-boot:run -Dspring-boot.run.profiles=demo &
+          curl -sS --fail --retry 60 --retry-delay 2 --retry-all-errors -o demo.html http://localhost:8080/demo
+          grep 'Recebemos o pedido 2000' demo.html

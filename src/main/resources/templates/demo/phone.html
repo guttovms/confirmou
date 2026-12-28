@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Celular do cliente · Pode Enviar')}"></head>
+<body>
+<main class="demo">
+	<div class="stack">
+		<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Pode Enviar</div>
+		<div>
+			<h1>Celular do cliente</h1>
+			<p class="muted">Demonstração com dados inventados, que somem quando o programa para. O link da mensagem abre a página de verdade.</p>
+		</div>
+		<section class="card stack">
+			<form method="post" th:action="@{/demo/orders}">
+				<button class="button primary">Fazer um pedido</button>
+			</form>
+			<form method="post" th:action="@{/demo/clock(order=${owner.number})}">
+				<p>O cliente não responde? Avance o relógio. O lembrete sai em 4 horas, e o prazo acaba em 24.</p>
+				<div class="pair">
+					<button class="button" name="step" value="HOURS">Avançar 4 horas</button>
+					<button class="button" name="step" value="DAY">Avançar 1 dia</button>
+				</div>
+				<small>Relógio da demonstração: [[${@format.moment(now)}]]. Ele anda para todos os pedidos.</small>
+			</form>
+		</section>
+	</div>
+	<section class="phone" aria-labelledby="sender">
+		<header>
+			<h2 id="sender" th:text="${store}"></h2>
+			<small>para [[${owner.customerName}]], [[${@format.phone(owner.customerPhone)}]]</small>
+		</header>
+		<p class="empty" th:if="${messages.isEmpty()}">A mensagem está a caminho. Recarregue a página.</p>
+		<ol th:unless="${messages.isEmpty()}">
+			<li th:each="message : ${messages}">
+				[[${message.body()}]]
+				<a target="_blank" rel="noopener" th:href="${message.link()}" th:text="${message.link()}"></a>
+				<small th:text="${@format.moment(message.sentAt)}"></small>
+			</li>
+		</ol>
+	</section>
+	<div class="stack">
+		<section class="card">
+			<h2>Painel da loja</h2>
+			<dl class="facts">
+				<dt>Usuário</dt>
+				<dd>loja</dd>
+				<dt>Senha</dt>
+				<dd>demonstracao</dd>
+			</dl>
+			<a class="button" th:href="@{/panel/orders/{number}(number=${owner.number})}">Ver o pedido [[${owner.number}]] no painel</a>
+		</section>
+		<section class="card">
+			<h2>Últimos clientes</h2>
+			<nav class="customers" aria-label="Últimos clientes">
+				<a class="item" th:each="customer : ${customers}" th:href="@{/demo(order=${customer.number})}" th:aria-current="${customer.number == owner.number} ? 'page'">
+					[[${customer.customerName}]], pedido [[${customer.number}]]
+					<span class="pill" th:classappend="${customer.status.name() == 'SEM_RESPOSTA'} ? 'attention'" th:text="#{${'status.' + customer.status}}"></span>
+				</a>
+			</nav>
+		</section>
+	</div>
+</main>
+</body>
+</html>
