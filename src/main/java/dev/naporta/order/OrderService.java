@@ -12,6 +12,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -103,6 +104,22 @@ public class OrderService {
 	@Transactional
 	public OrderView recordResult(String number, OrderStatus result, ReturnReason reason) {
 		return toView(change(byNumber(number), result, reason, Actor.LOJA, null));
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public Optional<OrderContact> lockWaiting(Long id) {
+		return orders.findForChangeById(id).filter(OrderService::isWaiting).map(this::toContact);
+	}
+
+	@Transactional
+	public void expire(Long id, String reason) {
+		orders.findForChangeById(id)
+			.filter(OrderService::isWaiting)
+			.ifPresent(order -> change(order, OrderStatus.SEM_RESPOSTA, null, Actor.RELOGIO, reason));
+	}
+
+	private static boolean isWaiting(StoreOrder order) {
+		return order.status() == OrderStatus.AGUARDANDO;
 	}
 
 	private StoreOrder byNumber(String number) {
