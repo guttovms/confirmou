@@ -46,6 +46,7 @@
 		<section class="card stack" th:if="${canCancel}">
 			<form method="post" novalidate th:object="${form}" th:action="@{/panel/orders/{number}/decision(number=${order.number})}" th:with="wrong=${#fields.hasErrors('reason')}">
 				<h2>Sua decisão</h2>
+				<input type="hidden" name="seen" th:value="${order.status}">
 				<p class="muted"><small>Fale com o cliente antes. O motivo fica no histórico.</small></p>
 				<div class="field">
 					<label for="reason">Motivo</label>

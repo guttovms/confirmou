@@ -103,6 +103,16 @@ public class OrderService {
 	}
 
 	@Transactional
+	public void confirmByShop(String number, String reason, OrderStatus seen) {
+		changeAsSeen(number, seen, OrderStatus.CONFIRMADO, reason);
+	}
+
+	@Transactional
+	public void cancelByShop(String number, String reason, OrderStatus seen) {
+		changeAsSeen(number, seen, OrderStatus.CANCELADO, reason);
+	}
+
+	@Transactional
 	public ReleasedOrder release(String number) {
 		var order = change(byNumber(number), OrderStatus.LIBERADO, null, Actor.LOJA, null);
 		return new ReleasedOrder(order.number(), order.status(), order.address());
@@ -135,6 +145,14 @@ public class OrderService {
 
 	private StoreOrder byToken(String token) {
 		return orders.findForChangeByToken(token).orElseThrow(OrderNotFoundException::new);
+	}
+
+	private void changeAsSeen(String number, OrderStatus seen, OrderStatus to, String reason) {
+		var order = byNumber(number);
+		if (order.status() != seen && order.status() != to) {
+			throw new TransitionDeniedException(order.status());
+		}
+		change(order, to, null, Actor.LOJA, reason);
 	}
 
 	private StoreOrder change(StoreOrder order, OrderStatus to, ReturnReason reason, Actor actor, String detail) {

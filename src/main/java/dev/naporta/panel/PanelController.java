@@ -3,15 +3,12 @@ package dev.naporta.panel;
 import java.util.Arrays;
 import java.util.List;
 
-import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,11 +43,6 @@ class PanelController {
 		this.orders = orders;
 	}
 
-	@InitBinder("form")
-	void trim(WebDataBinder binder) {
-		binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
-	}
-
 	@GetMapping
 	String list(@RequestParam(defaultValue = "") String list, @RequestParam(defaultValue = "0") int page,
 			Model model) {
@@ -65,7 +57,7 @@ class PanelController {
 
 	@GetMapping("/{number}")
 	String view(@PathVariable String number, Model model) {
-		model.addAttribute("form", new DecisionForm(null, null));
+		model.addAttribute("form", new DecisionForm(null, null, null));
 		return show(number, model);
 	}
 
@@ -78,8 +70,8 @@ class PanelController {
 		}
 		try {
 			switch (form.decision()) {
-				case CONFIRMAR -> orders.confirmByShop(number, form.reason());
-				case CANCELAR -> orders.cancelByShop(number, form.reason());
+				case CONFIRMAR -> orders.confirmByShop(number, form.reason(), form.seen());
+				case CANCELAR -> orders.cancelByShop(number, form.reason(), form.seen());
 			}
 		}
 		catch (TransitionDeniedException denied) {

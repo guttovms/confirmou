@@ -106,7 +106,8 @@ class OrderPageTest extends IntegrationTest {
 
 	@Test
 	void offersOnlyWhatTheOrderAccepts() {
-		assertThat(open()).bodyText().contains("value=\"CONFIRMAR\"", "value=\"CANCELAR\"");
+		assertThat(open()).bodyText()
+			.contains("value=\"CONFIRMAR\"", "value=\"CANCELAR\"", "name=\"seen\" value=\"AGUARDANDO\"");
 
 		orders.confirmByCustomer(token());
 		assertThat(open()).bodyText().contains("value=\"CANCELAR\"").doesNotContain("value=\"CONFIRMAR\"");
@@ -129,6 +130,30 @@ class OrderPageTest extends IntegrationTest {
 	}
 
 	@Test
+	void doesNotCancelASaleConfirmedAfterThePageWasOpened() {
+		orders.confirmByCustomer(token());
+
+		assertThat(decide("CANCELAR", "Não respondeu")).flash().containsEntry("denied", true);
+		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.CONFIRMADO);
+	}
+
+	@Test
+	void acceptsTheSecondClickOfTheSameDecision() {
+		decide("CONFIRMAR", "Confirmou por telefone");
+
+		assertThat(decide("CONFIRMAR", "Confirmou por telefone")).flash().isEmpty();
+		assertThat(orders.view(number).history()).hasSize(2);
+	}
+
+	@Test
+	void acceptsAReasonWrittenInSeveralLines() {
+		assertThat(decide("CONFIRMAR", "Falei com a cliente.\r\n\r\nEla confirmou.\r\n"))
+			.hasRedirectedUrl("/panel/orders/" + number);
+
+		assertThat(orders.view(number).history().getLast().detail()).isEqualTo("Falei com a cliente. Ela confirmou.");
+	}
+
+	@Test
 	void answersInHtmlWhenTheOrderDoesNotExist() {
 		assertThat(mvc.get().uri("/panel/orders/inventado")).hasStatus(404)
 			.bodyText()
@@ -144,6 +169,7 @@ class OrderPageTest extends IntegrationTest {
 			.uri("/panel/orders/" + number + "/decision")
 			.param("decision", decision)
 			.param("reason", reason)
+			.param("seen", "AGUARDANDO")
 			.with(csrf())
 			.exchange();
 	}
