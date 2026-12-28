@@ -74,7 +74,8 @@ class WebSecurityTest extends IntegrationTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "'',uma-senha-comprida,false", "loja,'',false", "loja,curta,false", "loja,uma-senha-comprida,true" })
+	@CsvSource({ "'',uma-senha-comprida,false", "loja,'',false", "loja,curta,false", "loja,uma-senha-comprida,true",
+			"loja,senha-com-acentuação,false", "joão,uma-senha-comprida,false" })
 	void startsOnlyWithAUserAndAStrongPassword(String username, String password, boolean starts) {
 		new ApplicationContextRunner().withUserConfiguration(Settings.class)
 			.withPropertyValues("naporta.panel.username=" + username, "naporta.panel.password=" + password)
