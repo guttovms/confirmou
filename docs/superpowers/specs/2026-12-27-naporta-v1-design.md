@@ -1,4 +1,4 @@
-# Na Porta v1: desenho
+# Pode Enviar v1: desenho
 
 Data: 2026-12-27. Desenho geral aprovado; este documento detalha as decisões e aguarda revisão. O nome é provisório.
 
