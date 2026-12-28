@@ -1,11 +1,15 @@
 package dev.naporta;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -13,6 +17,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import jakarta.servlet.RequestDispatcher;
 
 @WithMockUser
+@ExtendWith(OutputCaptureExtension.class)
 class ErrorPagesTest extends IntegrationTest {
 
 	@Autowired
@@ -40,13 +45,29 @@ class ErrorPagesTest extends IntegrationTest {
 			.contains("<h1>" + title + "</h1>");
 	}
 
-	@Test
-	void keepsAnsweringTheApiInJson() {
-		assertThat(mvc.post()
-			.uri("/api/orders")
+	@ParameterizedTest
+	@CsvSource({ "/c/codigo-secreto/,404", "/c/codigo-secreto/outra,404", "/c/codigo-secreto/address/outra,404",
+			"/panel/orders?page=codigo-secreto,400" })
+	void keepsWrongAddressesOutOfTheLog(String address, int status, CapturedOutput log) {
+		assertThat(mvc.get().uri(address)).hasStatus(status);
+		assertThat(mvc.put().uri("/c/codigo-secreto").with(csrf())).hasStatus(405);
+
+		assertThat(log).doesNotContain("codigo-secreto");
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "POST,/api/orders,400", "GET,/api/orders,405", "GET,/api/orders/1/release,405", "GET,/api/inventado,404" })
+	void keepsExplainingApiErrorsInJson(HttpMethod method, String address, int status) {
+		assertThat(mvc.method(method)
+			.uri(address)
 			.header("X-Api-Key", API_KEY)
 			.contentType(MediaType.APPLICATION_JSON)
-			.content("{")).hasStatus(400).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+			.content("{")).hasStatus(status)
+			.hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+			.bodyJson()
+			.extractingPath("$.detail")
+			.asString()
+			.isNotBlank();
 	}
 
 }
