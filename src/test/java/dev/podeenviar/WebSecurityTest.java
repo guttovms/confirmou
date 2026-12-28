@@ -56,9 +56,10 @@ class WebSecurityTest extends IntegrationTest {
 			.hasRedirectedUrl("/panel/login?logout");
 	}
 
-	@Test
-	void deniesRoutesNobodyOpened() {
-		assertThat(mvc.get().uri("/actuator")).hasStatus(403);
+	@ParameterizedTest
+	@ValueSource(strings = { "/actuator", "/demo", "/demo/orders" })
+	void deniesRoutesNobodyOpened(String path) {
+		assertThat(mvc.get().uri(path)).hasStatus(403);
 	}
 
 	@ParameterizedTest

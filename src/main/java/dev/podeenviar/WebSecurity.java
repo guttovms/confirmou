@@ -2,6 +2,7 @@ package dev.podeenviar;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -19,6 +20,16 @@ import org.springframework.security.web.header.writers.StaticHeadersWriter;
 class WebSecurity {
 
 	private static final String ONLY_THIS_SITE = "default-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
+
+	@Bean
+	@Order(0)
+	@Profile("demo")
+	SecurityFilterChain demo(HttpSecurity http) throws Exception {
+		return http.securityMatcher("/demo/**")
+			.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+			.headers(WebSecurity::protect)
+			.build();
+	}
 
 	@Bean
 	@Order(1)
