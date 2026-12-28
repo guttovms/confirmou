@@ -134,7 +134,7 @@ Abrir o link nunca muda o pedido. Aplicativos de mensagem abrem links sozinhos p
 - **Frete perdido:** ida e volta dos devolvidos.
 - **Frete evitado (estimado):** ida e volta dos pedidos que o cliente cancelou antes da liberação. É uma estimativa para cima, porque parte desses clientes poderia ter aceitado o pacote. Cancelamento feito pela loja não entra.
 
-O visual foi escolhido em 27/12/2026, a partir de esboços: barra lateral, painéis arredondados, fonte Onest, aparência clara e escura e a paleta `#092337`, `#96A9AD`, `#E1E1DA` e `#E7D5A7`. A cor de areia marca o que pede atenção.
+O visual foi escolhido em 27/12/2026, a partir de esboços: barra lateral, painéis arredondados, fonte Onest, aparência clara e escura. Em 28/12/2026 as cores passaram a ser as do Contesta: preto, branco e cinzas. O que pede atenção aparece invertido, com fundo preto na aparência clara e branco na escura.
 
 ## 8. Falhas previstas
 
