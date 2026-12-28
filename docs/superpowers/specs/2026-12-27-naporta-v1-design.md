@@ -44,7 +44,7 @@ Sem um canal real, esta versão é uma demonstração: nenhuma loja consegue us�
 |---|---|---|
 | `order` | Situações do pedido, regras de mudança e histórico | Banco |
 | `confirmation` | Link e página do cliente | `order` |
-| `message` | Fila de mensagens, novas tentativas e canal de envio | Banco e canal |
+| `message` | Fila de mensagens, novas tentativas e canal de envio | `order`, banco e canal |
 | `deadline` | Lembrete e fim do prazo | `order` e `message` |
 | `api` | Rotas usadas pela loja | `order` |
 | `panel` | Listas, decisões da loja e números | `order` |
