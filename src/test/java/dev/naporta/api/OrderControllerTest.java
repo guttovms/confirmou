@@ -136,6 +136,20 @@ class OrderControllerTest extends IntegrationTest {
 				{"decision": "confirmar", "reason": "x\\u0000"}""")).hasStatus(400);
 	}
 
+	@Test
+	void saysWhichFieldsAreWrongWithoutRepeatingThem() {
+		var answer = post("", ORDER.formatted(Orders.number(), 15990)
+			.replace("00900000000", "telefone-da-maria")
+			.replace("00000-000", "cep-da-maria"));
+
+		assertThat(answer).hasStatus(400);
+		assertThat(answer).bodyJson()
+			.extractingPath("$.errors[*].field")
+			.asArray()
+			.containsExactly("address.postalCode", "customerPhone");
+		assertThat(answer).bodyText().contains("deve corresponder").doesNotContain("da-maria");
+	}
+
 	private String create() {
 		var number = Orders.number();
 		assertThat(post("", ORDER.formatted(number, 15990))).hasStatus(201);
