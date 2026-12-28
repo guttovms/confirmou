@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Seu pedido')}"></head>
+<body>
+<main class="customer" th:with="total=${@format.money(order.totalCents)}">
+	<small th:text="${store}"></small>
+	<p class="notice" role="alert" th:if="${denied}">O pedido mudou antes desta ação, e ela não foi aplicada. Veja a situação atual.</p>
+	<header th:switch="${order.status.name()}">
+		<th:block th:case="CONFIRMADO">
+			<div class="done"><svg th:replace="~{fragments :: icon('check')}"></svg></div>
+			<h1>Pedido confirmado</h1>
+			<p class="muted">A loja já pode enviar. Separe [[${total}]] para pagar na entrega.</p>
+		</th:block>
+		<th:block th:case="LIBERADO">
+			<h1>Pedido liberado para envio</h1>
+			<p class="muted">Separe [[${total}]] para pagar na entrega. Para mudar algo agora, fale com a loja.</p>
+		</th:block>
+		<th:block th:case="ENTREGUE">
+			<h1>Pedido entregue</h1>
+			<p class="muted">Obrigado pela compra.</p>
+		</th:block>
+		<th:block th:case="DEVOLVIDO">
+			<h1>Pedido devolvido</h1>
+			<p class="muted">O pacote voltou para a loja.</p>
+		</th:block>
+		<th:block th:case="CANCELADO">
+			<h1>Pedido cancelado</h1>
+			<p class="muted">Nada será enviado. Se mudou de ideia, fale com a loja.</p>
+		</th:block>
+		<th:block th:case="*">
+			<h1>[[${order.customerName}]], confirma seu pedido?</h1>
+			<p class="muted">Ele só sai para entrega depois da sua resposta.</p>
+		</th:block>
+	</header>
+	<section class="card">
+		<ul>
+			<li th:each="item : ${order.items}">[[${item.quantity}]] × [[${item.description}]]</li>
+		</ul>
+		<p class="between total"><span th:text="${order.status.closed} ? 'Total do pedido' : 'Pagar na entrega'"></span><span th:text="${total}"></span></p>
+	</section>
+	<section class="card" th:if="${order.canChange}" th:with="address=${order.address}">
+		<div class="between">
+			<h2>Entregar em</h2>
+			<a class="link" th:href="@{/c/{token}/address(token=${token})}">Corrigir</a>
+		</div>
+		<p>
+			[[${address.street}]], [[${address.streetNumber}]]<th:block th:if="${address.complement}">, [[${address.complement}]]</th:block><br>
+			[[${address.district}]], [[${address.city}]], [[${address.state}]]<br>
+			[[${address.postalCode}]]
+		</p>
+	</section>
+	<div class="actions" th:if="${order.canChange}" th:with="confirmed=${order.status.name() == 'CONFIRMADO'}">
+		<form method="post" th:unless="${confirmed}" th:action="@{/c/{token}/confirm(token=${token})}">
+			<button class="button primary"><svg th:replace="~{fragments :: icon('check')}"></svg> Confirmar pedido</button>
+		</form>
+		<a class="button quiet" th:href="@{/c/{token}/cancel(token=${token})}" th:text="${confirmed} ? 'Cancelar pedido' : 'Não quero mais'"></a>
+	</div>
+</main>
+</body>
+</html>

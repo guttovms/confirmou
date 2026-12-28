@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title}"></title>
+	<link rel="stylesheet" th:href="@{/assets/app.css}">
+	<script th:src="@{/assets/theme.js}"></script>
+</head>
+<body>
+<svg th:fragment="icon(name)" class="icon" aria-hidden="true"><use th:href="@{/assets/icons.svg} + '#' + ${name}"/></svg>
+</body>
+</html>

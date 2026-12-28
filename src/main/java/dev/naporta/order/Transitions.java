@@ -14,7 +14,7 @@ import static dev.naporta.order.OrderStatus.SEM_RESPOSTA;
 import java.util.Map;
 import java.util.Set;
 
-final class Transitions {
+public final class Transitions {
 
 	private static final Map<OrderStatus, Map<OrderStatus, Set<Actor>>> ALLOWED = Map.of(
 			AGUARDANDO, Map.of(
@@ -36,8 +36,12 @@ final class Transitions {
 	private Transitions() {
 	}
 
-	static boolean allowed(OrderStatus from, OrderStatus to, Actor actor) {
+	public static boolean allowed(OrderStatus from, OrderStatus to, Actor actor) {
 		return ALLOWED.getOrDefault(from, Map.of()).getOrDefault(to, Set.of()).contains(actor);
+	}
+
+	static boolean closed(OrderStatus status) {
+		return !ALLOWED.containsKey(status);
 	}
 
 	static boolean acceptsAddressCorrection(OrderStatus status) {

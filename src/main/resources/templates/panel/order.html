@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Pedido ' + ${order.number} + ' · Na Porta')}"></head>
+<body class="shell">
+<div th:replace="~{panel/sidebar :: sidebar}"></div>
+<main class="content" th:with="address=${order.address}">
+	<div class="heading">
+		<h1>Pedido [[${order.number}]]</h1>
+		<span class="pill" th:classappend="${order.status.name() == 'SEM_RESPOSTA'} ? 'attention'" th:text="#{${'status.' + order.status}}"></span>
+	</div>
+	<p class="notice" role="alert" th:if="${denied}">O pedido mudou antes da sua decisão, e ela não foi aplicada. Veja a situação atual.</p>
+	<div class="columns">
+		<div class="stack">
+			<section class="card">
+				<h2>Entrega</h2>
+				<dl class="facts">
+					<dt>Cliente</dt>
+					<dd>[[${order.customerName}]], [[${@format.phone(order.customerPhone)}]]</dd>
+					<dt>Itens</dt>
+					<dd><div th:each="item : ${order.items}">[[${item.quantity}]] × [[${item.description}]]</div></dd>
+					<dt>Valor</dt>
+					<dd>[[${@format.money(order.totalCents)}]]<th:block th:unless="${order.status.closed}">, a pagar na entrega</th:block></dd>
+					<dt>Endereço</dt>
+					<dd>
+						[[${address.street}]], [[${address.streetNumber}]]<th:block th:if="${address.complement}">, [[${address.complement}]]</th:block>, [[${address.district}]]<br>
+						[[${address.city}]], [[${address.state}]], <span class="nowrap">[[${address.postalCode}]]</span>
+					</dd>
+					<dt>Frete</dt>
+					<dd>[[${@format.money(order.freightOutCents)}]] ida e [[${@format.money(order.freightReturnCents)}]] volta</dd>
+					<th:block th:if="${order.returnReason}">
+						<dt>Devolução</dt>
+						<dd th:text="#{${'reason.' + order.returnReason}}"></dd>
+					</th:block>
+				</dl>
+			</section>
+			<section class="card">
+				<h2>Histórico</h2>
+				<ol class="timeline">
+					<li th:each="entry : ${timeline}">
+						<div>[[#{${entry.title}}]]<small>[[#{${entry.author}}]]<th:block th:if="${entry.detail}">: [[${entry.detail}]]</th:block></small></div>
+						<time class="muted" th:datetime="${entry.at}" th:text="${@format.moment(entry.at)}"></time>
+					</li>
+				</ol>
+			</section>
+		</div>
+		<section class="card stack" th:if="${canCancel}">
+			<form method="post" novalidate th:object="${form}" th:action="@{/panel/orders/{number}/decision(number=${order.number})}" th:with="wrong=${#fields.hasErrors('reason')}">
+				<h2>Sua decisão</h2>
+				<input type="hidden" name="seen" th:value="${order.status}">
+				<p class="muted"><small>Fale com o cliente antes. O motivo fica no histórico.</small></p>
+				<div class="field">
+					<label for="reason">Motivo</label>
+					<textarea th:field="*{reason}" rows="3" maxlength="200" th:attr="aria-invalid=${wrong}, aria-describedby=${wrong} ? 'reason-problem'"></textarea>
+					<p class="problem" id="reason-problem" th:if="${wrong}" th:text="${#fields.errors('reason')[0]}"></p>
+				</div>
+				<button class="button primary" name="decision" value="CONFIRMAR" th:if="${canConfirm}">Confirmar pedido</button>
+				<button class="button" name="decision" value="CANCELAR">Cancelar pedido</button>
+			</form>
+		</section>
+	</div>
+</main>
+</body>
+</html>

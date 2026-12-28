@@ -14,7 +14,7 @@ import dev.naporta.order.ContentConflictException;
 import dev.naporta.order.OrderNotFoundException;
 import dev.naporta.order.TransitionDeniedException;
 
-@RestControllerAdvice
+@RestControllerAdvice(basePackageClasses = ApiErrors.class)
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class ApiErrors {
 

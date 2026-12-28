@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${title} + ' · Na Porta')}"></head>
+<body class="shell">
+<div th:replace="~{panel/sidebar :: sidebar}"></div>
+<main class="content">
+	<h1 th:text="${title}"></h1>
+	<dl class="card numbers" th:with="finished=${numbers.finished}">
+		<div>
+			<dt>Taxa de recusa</dt>
+			<dd th:text="${@format.percent(numbers.refused, finished)}"></dd>
+			<dd>[[${numbers.refused}]] de [[${finished}]] pedidos</dd>
+		</div>
+		<div>
+			<dt>Taxa de devolução</dt>
+			<dd th:text="${@format.percent(numbers.returned, finished)}"></dd>
+			<dd>[[${numbers.returned}]] de [[${finished}]] pedidos</dd>
+		</div>
+		<div>
+			<dt>Frete perdido</dt>
+			<dd th:text="${@format.money(numbers.lostFreightCents)}"></dd>
+			<dd>ida e volta das devoluções</dd>
+		</div>
+		<div>
+			<dt>Frete evitado</dt>
+			<dd th:text="${@format.money(numbers.avoidedFreightCents)}"></dd>
+			<dd>estimativa, cancelados a tempo</dd>
+		</div>
+	</dl>
+	<div class="card table">
+		<p class="empty" th:if="${page.rows.isEmpty()}">Nenhum pedido aqui.</p>
+		<table th:unless="${page.rows.isEmpty()}">
+			<thead>
+				<tr><th>Pedido</th><th>Cliente</th><th>Situação</th><th class="end">Valor</th><th class="end">Desde</th></tr>
+			</thead>
+			<tbody>
+				<tr th:each="row : ${page.rows}">
+					<td><a th:href="@{/panel/orders/{number}(number=${row.number})}" th:text="${row.number}"></a></td>
+					<td>[[${row.customerName}]]<small>[[${row.firstItem}]]<th:block th:if="${row.items > 1}"> e mais [[${row.items - 1}]]</th:block></small></td>
+					<td th:switch="${row.status.name()}">
+						<span class="pill attention" th:case="SEM_RESPOSTA" th:text="${row.detail}"></span>
+						<span class="pill" th:case="DEVOLVIDO">[[#{status.DEVOLVIDO}]]: [[#{${'reason.' + row.returnReason}}]]</span>
+						<span class="pill" th:case="*" th:text="#{${'status.' + row.status}}"></span>
+					</td>
+					<td class="end" th:text="${@format.money(row.totalCents)}"></td>
+					<td class="end"><time class="muted" th:datetime="${row.statusSince}" th:title="${@format.moment(row.statusSince)}" th:text="${@format.since(row.statusSince)}"></time></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<nav class="pages" aria-label="Páginas" th:if="${page.number > 0 or page.hasMore}">
+		<span><a th:if="${page.number > 0}" th:href="@{/panel/orders(list=${slug},page=${page.number - 1})}">Mais recentes</a></span>
+		<span><a th:if="${page.hasMore}" th:href="@{/panel/orders(list=${slug},page=${page.number + 1})}">Mais antigos</a></span>
+	</nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="sidebar" th:fragment="sidebar">
+	<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Na Porta</div>
+	<nav aria-label="Pedidos">
+		<small>Pedidos</small>
+		<a class="item" th:each="item : ${menu}" th:classappend="${item.attention} ? 'attention'" th:href="@{/panel/orders(list=${item.slug})}" th:aria-current="${item.current} ? 'page'">
+			<svg th:replace="~{fragments :: icon(${item.icon})}"></svg> [[${item.title}]] <b th:text="${item.total}"></b>
+		</a>
+	</nav>
+	<div class="foot">
+		<button class="item" type="button" data-toggle-theme hidden><svg th:replace="~{fragments :: icon('sun-moon')}"></svg> Aparência</button>
+		<form method="post" th:action="@{/panel/logout}">
+			<button class="item"><svg th:replace="~{fragments :: icon('log-out')}"></svg> Sair</button>
+		</form>
+	</div>
+</header>
+</body>
+</html>
