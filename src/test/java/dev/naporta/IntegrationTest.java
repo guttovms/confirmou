@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Import;
 
 import dev.naporta.message.RecordingChannel;
 
-@SpringBootTest(properties = "naporta.api-key=" + IntegrationTest.API_KEY)
+@SpringBootTest(properties = { "naporta.api-key=" + IntegrationTest.API_KEY, "naporta.scheduling.enabled=false" })
 @AutoConfigureMockMvc
 @Import({ TestcontainersConfiguration.class, TestClock.class, RecordingChannel.class })
 public abstract class IntegrationTest {
