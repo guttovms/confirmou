@@ -2,6 +2,8 @@ package dev.naporta.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -107,6 +109,20 @@ class OrderControllerTest extends IntegrationTest {
 	}
 
 	@Test
+	void pointsToTheReasonWhenItDoesNotMatchTheResult() {
+		var number = create();
+
+		for (var body : List.of("""
+				{"result": "devolvido"}""", """
+				{"result": "entregue", "reason": "recusa"}""")) {
+			assertThat(post("/" + number + "/result", body)).bodyJson()
+				.extractingPath("$.errors[*].field")
+				.asArray()
+				.containsExactly("reason");
+		}
+	}
+
+	@Test
 	void refusesAmountsWithDecimals() {
 		assertThat(post("", ORDER.formatted(Orders.number(), 15990).replace("15990", "159.90"))).hasStatus(400);
 		assertThat(post("", ORDER.formatted(Orders.number(), 15990).replace("\"quantity\": 1", "\"quantity\": 1.9")))
@@ -134,6 +150,20 @@ class OrderControllerTest extends IntegrationTest {
 	void refusesInvisibleCharactersInTheReason() {
 		assertThat(post("/" + create() + "/decision", """
 				{"decision": "confirmar", "reason": "x\\u0000"}""")).hasStatus(400);
+	}
+
+	@Test
+	void saysWhichFieldsAreWrongWithoutRepeatingThem() {
+		var answer = post("", ORDER.formatted(Orders.number(), 15990)
+			.replace("00900000000", "telefone-da-maria")
+			.replace("00000-000", "cep-da-maria"));
+
+		assertThat(answer).hasStatus(400);
+		assertThat(answer).bodyJson()
+			.extractingPath("$.errors[*].field")
+			.asArray()
+			.containsExactly("address.postalCode", "customerPhone");
+		assertThat(answer).bodyText().contains("deve corresponder").doesNotContain("da-maria");
 	}
 
 	private String create() {

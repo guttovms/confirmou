@@ -8,9 +8,11 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -23,6 +25,8 @@ public class OrderService {
 
 	private final OrderEventRepository events;
 
+	private final ApplicationEventPublisher publisher;
+
 	private final TransactionTemplate transactions;
 
 	private final JsonMapper json;
@@ -31,10 +35,11 @@ public class OrderService {
 
 	private final SecureRandom random = new SecureRandom();
 
-	OrderService(OrderRepository orders, OrderEventRepository events, TransactionTemplate transactions, JsonMapper json,
-			Clock clock) {
+	OrderService(OrderRepository orders, OrderEventRepository events, ApplicationEventPublisher publisher,
+			TransactionTemplate transactions, JsonMapper json, Clock clock) {
 		this.orders = orders;
 		this.events = events;
+		this.publisher = publisher;
 		this.transactions = transactions;
 		this.json = json;
 		this.clock = clock;
@@ -101,6 +106,22 @@ public class OrderService {
 		return toView(change(byNumber(number), result, reason, Actor.LOJA, null));
 	}
 
+	@Transactional(propagation = Propagation.MANDATORY)
+	public Optional<OrderContact> lockWaiting(Long id) {
+		return orders.findForChangeById(id).filter(OrderService::isWaiting).map(this::toContact);
+	}
+
+	@Transactional
+	public void expire(Long id, String reason) {
+		orders.findForChangeById(id)
+			.filter(OrderService::isWaiting)
+			.ifPresent(order -> change(order, OrderStatus.SEM_RESPOSTA, null, Actor.RELOGIO, reason));
+	}
+
+	private static boolean isWaiting(StoreOrder order) {
+		return order.status() == OrderStatus.AGUARDANDO;
+	}
+
 	private StoreOrder byNumber(String number) {
 		return orders.findForChangeByNumber(number).orElseThrow(OrderNotFoundException::new);
 	}
@@ -135,7 +156,13 @@ public class OrderService {
 		var now = clock.instant();
 		var order = orders.saveAndFlush(new StoreOrder(request, hash, randomToken(), now));
 		events.save(new OrderEvent(order.id(), null, order.status(), Actor.LOJA, null, now));
+		publisher.publishEvent(new OrderCreated(toContact(order)));
 		return new CreateResult(toView(order), true);
+	}
+
+	private OrderContact toContact(StoreOrder order) {
+		return new OrderContact(order.id(), order.number(), order.customerName(), order.customerPhone(),
+				order.totalCents(), order.token());
 	}
 
 	private OrderView toView(StoreOrder order) {

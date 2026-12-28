@@ -12,6 +12,9 @@ interface OrderRepository extends JpaRepository<StoreOrder, Long> {
 	Optional<StoreOrder> findByNumber(String number);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<StoreOrder> findForChangeById(Long id);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<StoreOrder> findForChangeByNumber(String number);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
