@@ -1,12 +1,17 @@
 package dev.naporta.confirmation;
 
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
@@ -14,6 +19,9 @@ import dev.naporta.StoreProperties;
 import dev.naporta.order.AddressCorrection;
 import dev.naporta.order.OrderNotFoundException;
 import dev.naporta.order.OrderService;
+import dev.naporta.order.TransitionDeniedException;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/c/{token}")
@@ -28,6 +36,11 @@ class ConfirmationController {
 	ConfirmationController(OrderService orders, StoreProperties store) {
 		this.orders = orders;
 		this.store = store;
+	}
+
+	@InitBinder("form")
+	void trim(WebDataBinder binder) {
+		binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
 	}
 
 	@ModelAttribute("store")
@@ -57,6 +70,43 @@ class ConfirmationController {
 		model.addAttribute("form", new AddressCorrection(address.street(), address.streetNumber(),
 				address.complement(), address.district(), address.postalCode()));
 		return "confirmation/address";
+	}
+
+	@PostMapping("/confirm")
+	String confirm(@PathVariable String token, Model model, HttpServletResponse response) {
+		return change(() -> orders.confirmByCustomer(token), token, model, response);
+	}
+
+	@PostMapping("/cancel")
+	String cancel(@PathVariable String token, Model model, HttpServletResponse response) {
+		return change(() -> orders.cancelByCustomer(token), token, model, response);
+	}
+
+	@PostMapping("/address")
+	String correctAddress(@PathVariable String token, @Valid @ModelAttribute("form") AddressCorrection form,
+			BindingResult problems, Model model, HttpServletResponse response) {
+		if (!problems.hasErrors()) {
+			return change(() -> orders.correctAddress(token, form), token, model, response);
+		}
+		var order = orders.viewForCustomer(token);
+		if (!order.canChange()) {
+			return BACK_TO_ORDER;
+		}
+		response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+		model.addAttribute("order", order);
+		return "confirmation/address";
+	}
+
+	private String change(Runnable action, String token, Model model, HttpServletResponse response) {
+		try {
+			action.run();
+			return BACK_TO_ORDER;
+		}
+		catch (TransitionDeniedException denied) {
+			response.setStatus(HttpServletResponse.SC_CONFLICT);
+			model.addAttribute("denied", true);
+			return view(token, model);
+		}
 	}
 
 	@ExceptionHandler(OrderNotFoundException.class)
