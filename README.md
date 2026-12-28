@@ -1,6 +1,6 @@
-# Pode Enviar
+# Confirmou
 
-Pode Enviar ("good to ship" in Portuguese) is for online stores that take payment on delivery. Before a parcel leaves, it asks the customer to confirm the order. Only a confirmed order can be released for shipping.
+Confirmou ("confirmed" in Portuguese) is for online stores that take payment on delivery. Before a parcel leaves, it asks the customer to confirm the order. Only a confirmed order can be released for shipping.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/phone-dark.png">
@@ -8,6 +8,10 @@ Pode Enviar ("good to ship" in Portuguese) is for online stores that take paymen
 </picture>
 
 *The demo lets you play the customer. The screens are in Portuguese because they are made for Brazilian stores, and all the data is fictional.*
+
+**Watch the tour:** [English](docs/video/confirmou-demo-en.mp4) · [Português](docs/video/confirmou-demo-pt.mp4)
+
+*Made from screenshots of the demo, with fictional data. The voice is the author's, cloned with [ElevenLabs](https://elevenlabs.io).*
 
 ## Why
 

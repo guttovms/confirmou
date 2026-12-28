@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Pedido ' + ${order.number} + ' · Pode Enviar')}"></head>
+<head th:replace="~{fragments :: head('Pedido ' + ${order.number} + ' · Confirmou')}"></head>
 <body class="shell">
 <div th:replace="~{panel/sidebar :: sidebar}"></div>
 <main class="content" th:with="address=${order.address}">

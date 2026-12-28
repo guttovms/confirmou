@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Entrar no Pode Enviar')}"></head>
+<head th:replace="~{fragments :: head('Entrar no Confirmou')}"></head>
 <body>
 <main class="single">
-	<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Pode Enviar</div>
+	<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Confirmou</div>
 	<h1>Entrar no painel da loja</h1>
 	<p class="notice" role="alert" th:if="${param.error}">Usuário ou senha incorretos.</p>
 	<p class="notice" role="status" th:if="${param.logout}">Você saiu do painel.</p>
