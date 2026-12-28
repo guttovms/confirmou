@@ -144,6 +144,7 @@ O visual foi escolhido em 27/12/2026, a partir de esboços: barra lateral, pain�
 | O cliente cancela enquanto a loja libera | A linha do pedido fica travada durante a mudança. Vale quem chegou primeiro, e o outro recebe a situação real |
 | O cliente corrige o endereço enquanto a loja libera | Mesma trava. Ou a correção entra na etiqueta, ou o cliente é avisado de que o pedido já saiu |
 | O cliente responde no instante em que o prazo vence | Mesma trava. Se o prazo vencer antes, a resposta ainda é aceita a partir de `sem_resposta` |
+| A loja decide com uma página aberta antes de o cliente responder | A página envia a situação que a loja viu. Se alguém respondeu depois disso, a decisão é recusada e a loja vê a situação atual. O fim do prazo não conta como resposta |
 | O sistema cai depois de gravar o pedido | A mensagem está gravada e sai quando ele voltar |
 | O sistema cai depois de enviar e antes de anotar o envio | O cliente pode receber a mensagem duas vezes. O link é o mesmo, então não há efeito no pedido |
 | O canal está fora do ar | Novas tentativas e, no limite, `sem_resposta` |

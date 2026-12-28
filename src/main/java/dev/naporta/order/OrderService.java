@@ -149,7 +149,7 @@ public class OrderService {
 
 	private void changeAsSeen(String number, OrderStatus seen, OrderStatus to, String reason) {
 		var order = byNumber(number);
-		if (order.status() != seen && order.status() != to) {
+		if (order.status().changedSince(seen) && order.status() != to) {
 			throw new TransitionDeniedException(order.status());
 		}
 		change(order, to, null, Actor.LOJA, reason);

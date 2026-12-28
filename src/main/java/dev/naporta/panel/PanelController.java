@@ -21,6 +21,7 @@ import dev.naporta.order.Actor;
 import dev.naporta.order.OrderNotFoundException;
 import dev.naporta.order.OrderService;
 import dev.naporta.order.OrderStatus;
+import dev.naporta.order.OrderView;
 import dev.naporta.order.TransitionDeniedException;
 import dev.naporta.order.Transitions;
 import jakarta.servlet.http.HttpServletResponse;
@@ -60,7 +61,7 @@ class PanelController {
 	@GetMapping("/{number}")
 	String view(@PathVariable String number, Model model) {
 		model.addAttribute("form", new DecisionForm(null, null, null));
-		return show(number, model);
+		return show(orders.view(number), model);
 	}
 
 	@GetMapping("/{number}/decision")
@@ -72,8 +73,10 @@ class PanelController {
 	String decide(@PathVariable String number, @Valid @ModelAttribute("form") DecisionForm form,
 			BindingResult problems, Model model, RedirectAttributes redirect, HttpServletResponse response) {
 		if (problems.hasErrors()) {
+			var order = orders.view(number);
 			response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-			return show(number, model);
+			model.addAttribute("denied", order.status().changedSince(form.seen()));
+			return show(order, model);
 		}
 		try {
 			switch (form.decision()) {
@@ -94,11 +97,10 @@ class PanelController {
 		return "error";
 	}
 
-	private String show(String number, Model model) {
-		var order = orders.view(number);
+	private String show(OrderView order, Model model) {
 		model.addAttribute("menu", menu(OrderList.containing(order.status())));
 		model.addAttribute("order", order);
-		model.addAttribute("timeline", Timeline.of(order, queries.sentMessages(number)).entries());
+		model.addAttribute("timeline", Timeline.of(order, queries.sentMessages(order.number())).entries());
 		model.addAttribute("canConfirm", Transitions.allowed(order.status(), OrderStatus.CONFIRMADO, Actor.LOJA));
 		model.addAttribute("canCancel", Transitions.allowed(order.status(), OrderStatus.CANCELADO, Actor.LOJA));
 		return "panel/order";

@@ -99,7 +99,10 @@ class OrderPageTest extends IntegrationTest {
 
 	@Test
 	void asksForTheReason() {
-		assertThat(decide("CANCELAR", "  ")).hasStatus(400).bodyText().contains("Preencha este campo.");
+		assertThat(decide("CANCELAR", "  ")).hasStatus(400)
+			.bodyText()
+			.contains("Preencha este campo.")
+			.doesNotContain("O pedido mudou");
 
 		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.AGUARDANDO);
 	}
@@ -143,6 +146,26 @@ class OrderPageTest extends IntegrationTest {
 		orders.confirmByCustomer(token());
 
 		assertThat(decide("CANCELAR", "Não respondeu")).flash().containsEntry("denied", true);
+		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.CONFIRMADO);
+	}
+
+	@Test
+	void warnsAboutTheChangeEvenWhenTheReasonIsMissing() {
+		orders.confirmByCustomer(token());
+
+		assertThat(decide("CANCELAR", "  ")).hasStatus(400)
+			.bodyText()
+			.contains("O pedido mudou antes da sua decisão", "Preencha este campo.");
+	}
+
+	@Test
+	void acceptsTheDecisionWhenOnlyTheDeadlinePassed() {
+		sender.sendDue();
+		clock.advance(Duration.ofHours(25));
+		deadlines.apply();
+		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.SEM_RESPOSTA);
+
+		assertThat(decide("CONFIRMAR", "Confirmou por telefone")).flash().isEmpty();
 		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.CONFIRMADO);
 	}
 
