@@ -27,10 +27,10 @@ class DemoController {
 
 		HOURS(4), DAY(24);
 
-		private final Duration duration;
+		private final int hours;
 
 		Step(int hours) {
-			this.duration = Duration.ofHours(hours);
+			this.hours = hours;
 		}
 
 	}
@@ -82,9 +82,11 @@ class DemoController {
 
 	@PostMapping("/clock")
 	String advance(@RequestParam Step step, @RequestParam String order, RedirectAttributes redirect) {
-		clock.advance(step.duration);
-		deadlines.apply();
-		sender.sendDue();
+		for (var hour = 0; hour < step.hours; hour++) {
+			clock.advance(Duration.ofHours(1));
+			deadlines.apply();
+			sender.sendDue();
+		}
 		return backTo(order, redirect);
 	}
 

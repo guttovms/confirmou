@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 
@@ -25,8 +26,11 @@ class WebSecurity {
 	@Order(0)
 	@Profile("demo")
 	SecurityFilterChain demo(HttpSecurity http) throws Exception {
+		var tokens = new CookieCsrfTokenRepository();
+		tokens.setCookiePath("/demo");
 		return http.securityMatcher("/demo/**")
 			.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
+			.csrf(csrf -> csrf.csrfTokenRepository(tokens))
 			.headers(WebSecurity::protect)
 			.build();
 	}

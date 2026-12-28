@@ -53,6 +53,14 @@ class DemoPageTest extends DemoTest {
 	}
 
 	@Test
+	void remindsBeforeTheDeadlineEvenWhenAWholeDayPasses() {
+		post("/demo/clock?step=DAY&order=" + number);
+
+		assertThat(phone.messages(number)).hasSize(2);
+		assertThat(orders.view(number).status()).isEqualTo(OrderStatus.SEM_RESPOSTA);
+	}
+
+	@Test
 	void opensTheNewestOrderWhenNoneIsChosen() {
 		assertThat(mvc.get().uri("/demo")).bodyText().contains("Recebemos o pedido " + number);
 	}
