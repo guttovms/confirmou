@@ -2,16 +2,16 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Na Porta')}"></head>
 <body>
-<main class="single" th:switch="${status}">
-	<th:block th:case="404">
+<main class="single">
+	<th:block th:if="${status != 403 and status < 500}">
 		<h1>Não encontramos esta página</h1>
 		<p class="muted">Confira se o endereço foi copiado inteiro.</p>
 	</th:block>
-	<th:block th:case="403">
+	<th:block th:if="${status == 403}">
 		<h1>Esta página não está disponível</h1>
 		<p class="muted">Se você estava no painel, volte e tente de novo.</p>
 	</th:block>
-	<th:block th:case="*">
+	<th:block th:if="${status >= 500}">
 		<h1>Algo deu errado</h1>
 		<p class="muted">Tente de novo em alguns minutos.</p>
 	</th:block>

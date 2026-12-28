@@ -154,6 +154,12 @@ class OrderPageTest extends IntegrationTest {
 	}
 
 	@Test
+	void reopensTheOrderFromTheAddressOfARefusedDecision() {
+		assertThat(mvc.get().uri("/panel/orders/" + number + "/decision"))
+			.hasRedirectedUrl("/panel/orders/" + number);
+	}
+
+	@Test
 	void answersInHtmlWhenTheOrderDoesNotExist() {
 		assertThat(mvc.get().uri("/panel/orders/inventado")).hasStatus(404)
 			.bodyText()

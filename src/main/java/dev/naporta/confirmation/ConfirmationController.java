@@ -72,6 +72,11 @@ class ConfirmationController {
 		return "confirmation/address";
 	}
 
+	@GetMapping("/confirm")
+	String reopen() {
+		return BACK_TO_ORDER;
+	}
+
 	@PostMapping("/confirm")
 	String confirm(@PathVariable String token, Model model, HttpServletResponse response) {
 		return change(() -> orders.confirmByCustomer(token), token, model, response);

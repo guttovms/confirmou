@@ -34,6 +34,8 @@ class PanelController {
 
 	}
 
+	private static final String BACK_TO_ORDER = "redirect:/panel/orders/{number}";
+
 	private final PanelQueries queries;
 
 	private final OrderService orders;
@@ -61,6 +63,11 @@ class PanelController {
 		return show(number, model);
 	}
 
+	@GetMapping("/{number}/decision")
+	String reopen() {
+		return BACK_TO_ORDER;
+	}
+
 	@PostMapping("/{number}/decision")
 	String decide(@PathVariable String number, @Valid @ModelAttribute("form") DecisionForm form,
 			BindingResult problems, Model model, RedirectAttributes redirect, HttpServletResponse response) {
@@ -77,7 +84,7 @@ class PanelController {
 		catch (TransitionDeniedException denied) {
 			redirect.addFlashAttribute("denied", true);
 		}
-		return "redirect:/panel/orders/{number}";
+		return BACK_TO_ORDER;
 	}
 
 	@ExceptionHandler(OrderNotFoundException.class)

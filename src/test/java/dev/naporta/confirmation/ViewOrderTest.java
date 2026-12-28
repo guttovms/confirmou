@@ -103,6 +103,11 @@ class ViewOrderTest extends IntegrationTest {
 	}
 
 	@Test
+	void reopensTheOrderFromTheAddressOfARefusedAnswer() {
+		assertThat(open("/confirm")).hasRedirectedUrl("/c/" + token);
+	}
+
+	@Test
 	void answersInHtmlWhenTheLinkDoesNotExist() {
 		assertThat(mvc.get().uri("/c/codigo-inventado")).hasStatus(404)
 			.hasContentTypeCompatibleWith("text/html")
