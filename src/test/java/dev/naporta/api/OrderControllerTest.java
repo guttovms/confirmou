@@ -2,6 +2,8 @@ package dev.naporta.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -104,6 +106,20 @@ class OrderControllerTest extends IntegrationTest {
 				{"result": "devolvido"}""")).hasStatus(400);
 		assertThat(post("/" + number + "/result", """
 				{"result": "entregue", "reason": "recusa"}""")).hasStatus(400);
+	}
+
+	@Test
+	void pointsToTheReasonWhenItDoesNotMatchTheResult() {
+		var number = create();
+
+		for (var body : List.of("""
+				{"result": "devolvido"}""", """
+				{"result": "entregue", "reason": "recusa"}""")) {
+			assertThat(post("/" + number + "/result", body)).bodyJson()
+				.extractingPath("$.errors[*].field")
+				.asArray()
+				.containsExactly("reason");
+		}
 	}
 
 	@Test
