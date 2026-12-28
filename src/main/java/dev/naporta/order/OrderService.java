@@ -60,6 +60,13 @@ public class OrderService {
 		return toView(orders.findByNumber(number).orElseThrow(OrderNotFoundException::new));
 	}
 
+	@Transactional(readOnly = true)
+	public CustomerOrder viewForCustomer(String token) {
+		var order = orders.findByToken(token).orElseThrow(OrderNotFoundException::new);
+		var address = Transitions.acceptsAddressCorrection(order.status()) ? order.address() : null;
+		return new CustomerOrder(order.customerName(), order.items(), order.totalCents(), order.status(), address);
+	}
+
 	@Transactional
 	public void confirmByCustomer(String token) {
 		change(byToken(token), OrderStatus.CONFIRMADO, null, Actor.CLIENTE, null);

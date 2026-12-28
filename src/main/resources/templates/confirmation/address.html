@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Corrigir endereço')}"></head>
+<body>
+<main class="customer">
+	<small th:text="${store}"></small>
+	<header>
+		<h1>Corrigir endereço</h1>
+		<p class="muted">A entrega continua em [[${order.address.city}]], [[${order.address.state}]]. Para outra cidade, fale com a loja.</p>
+	</header>
+	<form method="post" novalidate th:object="${form}" th:action="@{/c/{token}/address(token=${token})}">
+		<div th:replace="~{:: field('postalCode', 'CEP', 'postal-code', 'numeric')}"></div>
+		<div th:replace="~{:: field('street', 'Rua', 'address-line1', 'text')}"></div>
+		<div class="pair">
+			<div th:replace="~{:: field('streetNumber', 'Número', 'off', 'text')}"></div>
+			<div th:replace="~{:: field('complement', 'Complemento', 'address-line2', 'text')}"></div>
+		</div>
+		<div th:replace="~{:: field('district', 'Bairro', 'address-level3', 'text')}"></div>
+		<button class="button primary">Salvar endereço</button>
+		<a class="button quiet" th:href="@{/c/{token}(token=${token})}">Voltar sem mudar</a>
+	</form>
+</main>
+<th:block th:if="${false}">
+	<div class="field" th:fragment="field(name, label, fill, keyboard)" th:with="wrong=${#fields.hasErrors(name)}">
+		<label th:for="${name}" th:text="${label}"></label>
+		<input th:field="*{__${name}__}" th:autocomplete="${fill}" th:inputmode="${keyboard}" th:attr="aria-invalid=${wrong}, aria-describedby=${wrong} ? ${name} + '-problem'">
+		<p class="problem" th:if="${wrong}" th:id="${name} + '-problem'" th:text="${#fields.errors(name)[0]}"></p>
+	</div>
+</th:block>
+</body>
+</html>

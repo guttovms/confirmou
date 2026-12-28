@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cancelar pedido')}"></head>
+<body>
+<main class="customer">
+	<small th:text="${store}"></small>
+	<header>
+		<h1>Cancelar o pedido?</h1>
+		<p class="muted">Nada será enviado, e não dá para desfazer por aqui.</p>
+	</header>
+	<div class="actions">
+		<form method="post" th:action="@{/c/{token}/cancel(token=${token})}">
+			<button class="button primary">Sim, cancelar</button>
+		</form>
+		<a class="button quiet" th:href="@{/c/{token}(token=${token})}">Voltar ao pedido</a>
+	</div>
+</main>
+</body>
+</html>

@@ -19,7 +19,15 @@ public final class Orders {
 	}
 
 	public static NewOrder order(String number, long totalCents) {
-		return new NewOrder(number, "Maria", "00900000000", List.of(new OrderItem("Luminária de mesa", 1)), totalCents,
+		return order(number, "Maria", totalCents);
+	}
+
+	public static NewOrder orderFrom(String number, String customerName) {
+		return order(number, customerName, 15990L);
+	}
+
+	private static NewOrder order(String number, String customerName, long totalCents) {
+		return new NewOrder(number, customerName, "00900000000", List.of(new OrderItem("Luminária de mesa", 1)), totalCents,
 				2350L, 2350L,
 				new Address("Rua das Flores", "100", null, "Centro", "00000-000", "Cidade Exemplo", "SC"));
 	}
