@@ -29,6 +29,10 @@ class PanelQueries {
 
 	}
 
+	record SentMessage(String type, Instant sentAt) {
+
+	}
+
 	private record StatusCount(OrderStatus status, long total) {
 
 	}
@@ -65,6 +69,13 @@ class PanelQueries {
 			.query(Row.class)
 			.list();
 		return new Page(rows.stream().limit(PAGE_SIZE).toList(), number, rows.size() > PAGE_SIZE);
+	}
+
+	List<SentMessage> sentMessages(String number) {
+		return jdbc.sql("""
+				select m.type, m.sent_at from messages m join orders o on o.id = m.order_id
+				where o.number = :number and m.status = 'ENVIADA'
+				order by m.sent_at""").param("number", number).query(SentMessage.class).list();
 	}
 
 	Numbers numbers() {
