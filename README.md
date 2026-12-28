@@ -62,8 +62,8 @@ A message that was not sent yet survives if the program stops. After 5 failed at
 You need Java 25 and Docker running.
 
 ```bash
-git clone https://github.com/guttovms/pode-enviar.git
-cd pode-enviar
+git clone https://github.com/guttovms/confirmou.git
+cd confirmou
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
