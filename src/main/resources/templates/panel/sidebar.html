@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="sidebar" th:fragment="sidebar">
-	<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Pode Enviar</div>
+	<div class="brand"><svg th:replace="~{fragments :: icon('package-check')}"></svg> Confirmou</div>
 	<nav aria-label="Pedidos">
 		<small>Pedidos</small>
 		<a class="item" th:each="item : ${menu}" th:classappend="${item.attention} ? 'attention'" th:href="@{/panel/orders(list=${item.slug})}" th:aria-current="${item.current} ? 'page'">

@@ -8,10 +8,10 @@
 		<version>4.2.1</version>
 		<relativePath/>
 	</parent>
-	<groupId>dev.podeenviar</groupId>
-	<artifactId>podeenviar</artifactId>
+	<groupId>dev.confirmou</groupId>
+	<artifactId>confirmou</artifactId>
 	<version>0.1.0</version>
-	<name>podeenviar</name>
+	<name>confirmou</name>
 	<properties>
 		<java.version>25</java.version>
 	</properties>

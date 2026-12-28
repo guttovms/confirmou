@@ -1,11 +1,11 @@
-name: podeenviar-demo
+name: confirmou-demo
 services:
   postgres:
     image: 'postgres:18'
     environment:
-      - 'POSTGRES_DB=podeenviar'
-      - 'POSTGRES_USER=podeenviar'
-      - 'POSTGRES_PASSWORD=podeenviar'
+      - 'POSTGRES_DB=confirmou'
+      - 'POSTGRES_USER=confirmou'
+      - 'POSTGRES_PASSWORD=confirmou'
     ports:
       - '127.0.0.1::5432'
     tmpfs:
