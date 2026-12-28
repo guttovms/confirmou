@@ -47,7 +47,7 @@ Sem um canal real, esta versão é uma demonstração: nenhuma loja consegue us�
 | `message` | Fila de mensagens, novas tentativas e canal de envio | `order`, banco e canal |
 | `deadline` | Lembrete e fim do prazo | `order` e `message` |
 | `api` | Rotas usadas pela loja | `order` |
-| `panel` | Listas, decisões da loja e números | `order` |
+| `panel` | Listas, decisões da loja e números | `order` e `message` |
 | `demo` | Celular simulado e pedidos fictícios, só no perfil `demo` | Todas |
 
 A tabela de mudanças permitidas é Java puro, sem Spring nem banco, e é testada sozinha. Toda mudança de situação passa por um único serviço em `order`.
@@ -121,17 +121,20 @@ Repetir uma liberação ou um resultado igual devolve a mesma resposta, sem nova
 
 Mostra a loja, o primeiro nome, os itens, o valor e o endereço. Depois da liberação ou do cancelamento vira só leitura e deixa de mostrar o endereço.
 
+Cancelar pede uma segunda tela, porque não tem volta e um toque errado no celular é comum.
+
 Abrir o link nunca muda o pedido. Aplicativos de mensagem abrem links sozinhos para mostrar a prévia, e isso não pode confirmar uma compra. A mudança só acontece pelo botão.
 
 ### Painel
 
 - Pedidos por situação, com a lista `sem_resposta` primeiro.
+- Pedido aberto, com o histórico e as mensagens enviadas. A loja confirma ou cancela por ali, com motivo. Liberar e informar o resultado continuam pela API.
 - **Taxa de recusa:** devolvidos por recusa ÷ (entregues + devolvidos).
 - **Taxa de devolução:** todos os devolvidos ÷ (entregues + devolvidos).
 - **Frete perdido:** ida e volta dos devolvidos.
 - **Frete evitado (estimado):** ida e volta dos pedidos que o cliente cancelou antes da liberação. É uma estimativa para cima, porque parte desses clientes poderia ter aceitado o pacote. Cancelamento feito pela loja não entra.
 
-O visual será definido na etapa 3, a partir de referências escolhidas antes de desenhar.
+O visual foi escolhido em 27/12/2026, a partir de esboços: barra lateral, painéis arredondados, fonte Onest, aparência clara e escura e a paleta `#092337`, `#96A9AD`, `#E1E1DA` e `#E7D5A7`. A cor de areia marca o que pede atenção.
 
 ## 8. Falhas previstas
 
@@ -154,6 +157,7 @@ A fila garante que a mensagem não se perde. Ela não garante envio único, e o 
 - **Link do cliente:** código aleatório de 256 bits, inviável de adivinhar. A página pede para não ser indexada nem informar seu endereço a outros sites.
 - **Registros do sistema:** número do pedido e situação. Nunca nome, telefone, endereço ou código do link.
 - **Dados:** só pessoas, telefones e endereços fictícios no repositório.
+- Uma rota que não esteja na lista de permitidas é negada.
 - A aplicação não inicia sem a chave e a senha configuradas.
 
 ## 10. Testes
