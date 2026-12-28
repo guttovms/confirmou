@@ -1,12 +1,12 @@
 # Pode Enviar v1: desenho
 
-Data: 2026-12-27. Desenho geral aprovado; este documento detalha as decisões e aguarda revisão. O nome é provisório.
+Data: 2026-12-27. Desenho geral aprovado; este documento detalha as decisões e foi atualizado a cada etapa. O nome era Na Porta e mudou na etapa 4, porque existe uma empresa brasileira de entregas chamada naPorta.
 
 ## 1. Objetivo
 
 Evitar que uma loja despache um pedido com pagamento na entrega que o cliente não quer mais. O sistema pede a confirmação do cliente, só libera o envio depois dela e mostra quanto frete foi perdido e evitado.
 
-**A dor:** nesse tipo de venda o cliente não pagou nada, então recusar o pacote não custa nada a ele, e a loja paga o frete de ida e de volta. Uma empresa de logística da Índia relata cerca de 26% de devolução nesses pedidos, contra menos de 2% nos pagos antes ([citado aqui](https://monochat.ai/blog/cod-order-confirmation-whatsapp)). Um guia do setor fala em 15% a 30% na América Latina ([fonte](https://fufills.com/en/cash-on-delivery-latin-america-guide)). Os dois números vêm de empresas que vendem solução para o problema. Não encontramos um dado do Brasil.
+**A dor:** nesse tipo de venda o cliente não pagou nada, então recusar o pacote não custa nada a ele, e a loja paga o frete de ida e de volta. Uma empresa de logística da Índia relata cerca de 26% de devolução nesses pedidos, contra menos de 2% nos pagos antes ([citado aqui](https://monochat.ai/blog/cod-order-confirmation-whatsapp)). Um guia do setor fala em 15% a 30% na América Latina ([fonte](https://fufills.com/en/cash-on-delivery-latin-america-guide)). Os dois números vêm de empresas que vendem solução para o problema, e a segunda publica valores diferentes em outras páginas, então o README não cita nenhum. Não encontramos um dado do Brasil.
 
 **Público:** loja brasileira que vende com pagamento na entrega e hoje confirma os pedidos um a um, por mensagem ou ligação. As telas são em português.
 
@@ -172,7 +172,11 @@ A fila garante que a mensagem não se perde. Ela não garante envio único, e o 
 
 ## 11. Demonstração
 
-O perfil `demo` cria 1.000 pedidos fictícios, sempre os mesmos, e avança o relógio para gerar um histórico. Uma tela de "celular do cliente" mostra as mensagens e abre o link real.
+O perfil `demo` cria 1.000 pedidos fictícios, sempre os mesmos, e avança o relógio para gerar um histórico de 30 dias. O histórico passa pelo mesmo serviço, pela mesma fila e pelos mesmos prazos do sistema real, sem gravar nada direto no banco.
+
+Uma tela de "celular do cliente" mostra as mensagens e abre o link real. Ela também faz um pedido novo e avança o relógio 4 horas ou 1 dia.
+
+A tela mostra mensagens sem pedir senha, então existem três proteções: a rota só existe no perfil `demo`, o programa só atende o próprio computador, e o perfil se recusa a usar um banco que já tenha pedidos. O banco da demonstração é separado, fica na memória e é recriado a cada início.
 
 O comportamento dos clientes simulados é inventado, e as proporções ficarão no README. A demonstração prova que o sistema funciona. **Ela não prova que a confirmação reduz recusas**, e nenhum percentual de redução será publicado.
 
@@ -188,4 +192,3 @@ Cada etapa termina com os testes passando e pode ser mostrada sozinha.
 ## 13. Antes de começar
 
 - Instalar o Java 25 e um programa que rode contêineres, exigido pelo Testcontainers.
-- Confirmar o nome.
