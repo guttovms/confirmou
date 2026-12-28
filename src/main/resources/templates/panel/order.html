@@ -19,7 +19,7 @@
 					<dt>Itens</dt>
 					<dd><div th:each="item : ${order.items}">[[${item.quantity}]] × [[${item.description}]]</div></dd>
 					<dt>Valor</dt>
-					<dd>[[${@format.money(order.totalCents)}]], a pagar na entrega</dd>
+					<dd>[[${@format.money(order.totalCents)}]]<th:block th:unless="${order.status.closed}">, a pagar na entrega</th:block></dd>
 					<dt>Endereço</dt>
 					<dd>
 						[[${address.street}]], [[${address.streetNumber}]]<th:block th:if="${address.complement}">, [[${address.complement}]]</th:block>, [[${address.district}]]<br>

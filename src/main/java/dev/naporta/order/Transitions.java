@@ -40,6 +40,10 @@ public final class Transitions {
 		return ALLOWED.getOrDefault(from, Map.of()).getOrDefault(to, Set.of()).contains(actor);
 	}
 
+	static boolean closed(OrderStatus status) {
+		return !ALLOWED.containsKey(status);
+	}
+
 	static boolean acceptsAddressCorrection(OrderStatus status) {
 		return ADDRESS_OPEN.contains(status);
 	}

@@ -130,6 +130,15 @@ class OrderPageTest extends IntegrationTest {
 	}
 
 	@Test
+	void stopsShowingAnAmountToReceiveAfterCanceling() {
+		assertThat(open()).bodyText().contains("a pagar na entrega");
+
+		orders.cancelByCustomer(token());
+
+		assertThat(open()).bodyText().contains("R$").doesNotContain("a pagar na entrega");
+	}
+
+	@Test
 	void doesNotCancelASaleConfirmedAfterThePageWasOpened() {
 		orders.confirmByCustomer(token());
 

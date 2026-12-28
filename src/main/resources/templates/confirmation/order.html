@@ -36,7 +36,7 @@
 		<ul>
 			<li th:each="item : ${order.items}">[[${item.quantity}]] × [[${item.description}]]</li>
 		</ul>
-		<p class="between total"><span>Pagar na entrega</span><span th:text="${total}"></span></p>
+		<p class="between total"><span th:text="${order.status.closed} ? 'Total do pedido' : 'Pagar na entrega'"></span><span th:text="${total}"></span></p>
 	</section>
 	<section class="card" th:if="${order.canChange}" th:with="address=${order.address}">
 		<div class="between">

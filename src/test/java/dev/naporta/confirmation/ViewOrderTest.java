@@ -85,6 +85,15 @@ class ViewOrderTest extends IntegrationTest {
 	}
 
 	@Test
+	void stopsAskingForPaymentAfterCanceling() {
+		assertThat(open("")).bodyText().contains("Pagar na entrega").doesNotContain("Total do pedido");
+
+		orders.cancelByCustomer(token);
+
+		assertThat(open("")).bodyText().contains("Total do pedido").doesNotContain("Pagar na entrega");
+	}
+
+	@Test
 	void hidesTheAddressAfterCanceling() {
 		orders.cancelByCustomer(token);
 
