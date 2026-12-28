@@ -1,6 +1,7 @@
 package dev.naporta.message;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,5 +22,20 @@ interface MessageRepository extends JpaRepository<Message, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<Message> findForChangeById(Long id);
+
+	boolean existsByOrderIdAndType(Long orderId, MessageType type);
+
+	@NativeQuery("""
+			select m.order_id from messages m join orders o on o.id = m.order_id
+			where m.type = 'CONFIRMACAO' and m.sent_at <= :limit and o.status = 'AGUARDANDO'
+			order by m.sent_at""")
+	List<Long> findUnansweredSince(Instant limit);
+
+	@NativeQuery("""
+			select m.order_id from messages m join orders o on o.id = m.order_id
+			where m.type = 'CONFIRMACAO' and m.sent_at <= :limit and o.status = 'AGUARDANDO'
+			and not exists (select 1 from messages r where r.order_id = m.order_id and r.type = 'LEMBRETE')
+			order by m.sent_at""")
+	List<Long> findUnremindedSince(Instant limit);
 
 }

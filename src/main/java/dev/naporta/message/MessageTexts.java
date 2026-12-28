@@ -25,6 +25,11 @@ class MessageTexts {
 			.formatted(order.customerName(), store.name(), order.number(), money(order.totalCents()), link(order));
 	}
 
+	String reminder(OrderContact order) {
+		return "%s, o pedido %s da %s ainda espera sua resposta. Ele só é enviado depois de confirmado: %s"
+			.formatted(order.customerName(), order.number(), store.name(), link(order));
+	}
+
 	private String link(OrderContact order) {
 		return store.publicUrl() + "/c/" + order.token();
 	}
