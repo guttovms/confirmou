@@ -9,7 +9,7 @@ Confirmou ("confirmed" in Portuguese) is for online stores that take payment on 
 
 *The demo lets you play the customer. The screens are in Portuguese because they are made for Brazilian stores, and all the data is fictional.*
 
-**Watch the tour:** [English](docs/video/confirmou-demo-en.mp4) · [Português](docs/video/confirmou-demo-pt.mp4)
+**Watch the tour:** [English](https://guttovms.github.io/confirmou/video/confirmou-demo-en.mp4) · [Português](https://guttovms.github.io/confirmou/video/confirmou-demo-pt.mp4)
 
 *Made from screenshots of the demo, with fictional data. The voice is the author's, cloned with [ElevenLabs](https://elevenlabs.io).*
 
